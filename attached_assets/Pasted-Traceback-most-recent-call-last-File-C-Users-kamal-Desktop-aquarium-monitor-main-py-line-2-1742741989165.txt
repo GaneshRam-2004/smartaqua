@@ -1,0 +1,56 @@
+Traceback (most recent call last):
+  File "C:\Users\kamal\Desktop\aquarium-monitor\main.py", line 2, in <module>
+    from app import app
+  File "C:\Users\kamal\Desktop\aquarium-monitor\app.py", line 35, in <module>
+    import models
+  File "C:\Users\kamal\Desktop\aquarium-monitor\models.py", line 5, in <module>
+    class SensorReading(db.Model):
+    ...<31 lines>...
+            }
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\flask_sqlalchemy\model.py", line 100, in __init__
+    super().__init__(name, bases, d, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\flask_sqlalchemy\model.py", line 120, in __init__
+    super().__init__(name, bases, d, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\decl_api.py", line 198, in __init__
+    _as_declarative(reg, cls, dict_)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\decl_base.py", line 244, in _as_declarative
+    return _MapperConfig.setup_mapping(registry, cls, dict_, None, {}) 
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ 
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\decl_base.py", line 325, in setup_mapping
+    return _ClassScanMapperConfig(
+        registry, cls_, dict_, table, mapper_kw
+    )
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\decl_base.py", line 518, in __init__
+    super().__init__(registry, cls_, mapper_kw)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\decl_base.py", line 341, in __init__
+    instrumentation.register_class(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.cls,
+        ^^^^^^^^^
+    ...<3 lines>...
+        init_method=registry.constructor,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\instrumentation.py", line 682, in register_class        
+    manager._update_state(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        mapper=mapper,
+        ^^^^^^^^^^^^^^
+    ...<4 lines>...
+        finalize=finalize,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\instrumentation.py", line 207, in _update_state
+    registry._add_manager(self)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\kamal\Desktop\aquarium-monitor\venv\Lib\site-packages\sqlalchemy\orm\decl_api.py", line 1402, in _add_manager
+    raise exc.ArgumentError(
+    ...<2 lines>...
+    )
+sqlalchemy.exc.ArgumentError: Class '<class 'models.SensorReading'>' already has a primary mapper defined.
