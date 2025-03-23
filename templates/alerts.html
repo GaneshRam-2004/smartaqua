@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Aquarium Monitoring - Alerts{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Alerts & Notifications</h1>
+    <div>
+        <a href="/settings" class="btn btn-outline-primary">
+            <i class="fas fa-cog me-2"></i>Configure Alert Thresholds
+        </a>
+    </div>
+</div>
+
+<!-- Active Alerts Section -->
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-exclamation-triangle me-2"></i>Active Alerts
+        </h5>
+    </div>
+    <div class="card-body" id="active-alerts">
+        {% if active_alerts %}
+            {% for alert in active_alerts %}
+                <div class="alert alert-danger d-flex justify-content-between align-items-center" id="alert-{{ alert.id }}">
+                    <div>
+                        <h5 class="alert-heading">{{ alert.parameter | replace('_', ' ') | title }}</h5>
+                        <p class="mb-0">{{ alert.message }}</p>
+                        <small class="text-muted">Detected {{ alert.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-light resolve-alert-btn" data-alert-id="{{ alert.id }}">
+                            <i class="fas fa-check me-1"></i>Mark Resolved
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>No active alerts! All systems normal.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Resolved Alerts Section -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-history me-2"></i>Recently Resolved Alerts
+        </h5>
+    </div>
+    <div class="card-body" id="resolved-alerts">
+        {% if resolved_alerts %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Issue</th>
+                            <th>Detected</th>
+                            <th>Resolved</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in resolved_alerts %}
+                            <tr>
+                                <td>{{ alert.parameter | replace('_', ' ') | title }}</td>
+                                <td>{{ alert.message }}</td>
+                                <td>{{ alert.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>{{ alert.resolved_timestamp.strftime('%Y-%m-%d %H:%M:%S') if alert.resolved_timestamp else 'Unknown' }}</td>
+                                <td>
+                                    {% if alert.resolved_timestamp %}
+                                        {% set duration = (alert.resolved_timestamp - alert.timestamp).total_seconds() %}
+                                        {% if duration < 60 %}
+                                            {{ duration|round|int }} seconds
+                                        {% elif duration < 3600 %}
+                                            {{ (duration / 60)|round|int }} minutes
+                                        {% else %}
+                                            {{ (duration / 3600)|round(1) }} hours
+                                        {% endif %}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-secondary">
+                <i class="fas fa-info-circle me-2"></i>No resolved alerts in history.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Alert Testing (for development) -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-flask me-2"></i>Test Alerts (Development Only)
+        </h5>
+    </div>
+    <div class="card-body">
+        <p class="card-text">
+            You can use the Simulate Reading button on the dashboard to generate random sensor values.
+            Alternatively, you can configure the alert thresholds in the Settings page to trigger alerts
+            with the current sensor values.
+        </p>
+        <a href="/dashboard" class="btn btn-primary">
+            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+        </a>
+        <a href="/settings" class="btn btn-outline-secondary ms-2">
+            <i class="fas fa-cog me-2"></i>Configure Thresholds
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}

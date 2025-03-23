@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Aquarium Monitoring - Dashboard{% endblock %}
+
+{% block extra_head %}
+    <meta http-equiv="refresh" content="300"> <!-- Refresh page every 5 minutes -->
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Aquarium Dashboard</h1>
+    <div>
+        <button id="simulate-data" class="btn btn-primary">
+            <i class="fas fa-sync-alt me-2"></i>Simulate Reading
+        </button>
+        <span id="last-updated" class="ms-3 text-muted">
+            Last updated: {{ latest_readings.timestamp }}
+        </span>
+    </div>
+</div>
+
+<!-- Sensor Readings Grid -->
+<div class="sensor-grid mb-4">
+    <!-- pH -->
+    <div class="card sensor-card" id="ph-card" 
+         data-min="{{ thresholds.ph.min_value if thresholds.ph else '' }}" 
+         data-max="{{ thresholds.ph.max_value if thresholds.ph else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-flask me-2"></i>pH Level
+            </h5>
+            <span class="status-indicator" id="ph-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0" id="ph-value">{{ latest_readings.ph|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Safe range:</small>
+                    <span>{{ thresholds.ph.min_value|round(1) if thresholds.ph and thresholds.ph.min_value else 'N/A' }} - 
+                          {{ thresholds.ph.max_value|round(1) if thresholds.ph and thresholds.ph.max_value else 'N/A' }}</span>
+                </div>
+            </div>
+            <div class="mini-chart-container">
+                <canvas id="ph-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Water Temperature -->
+    <div class="card sensor-card" id="water_temp-card" 
+         data-min="{{ thresholds.water_temp.min_value if thresholds.water_temp else '' }}" 
+         data-max="{{ thresholds.water_temp.max_value if thresholds.water_temp else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-thermometer-half me-2"></i>Water Temperature
+            </h5>
+            <span class="status-indicator" id="water_temp-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0" id="water_temp-value">{{ latest_readings.water_temp|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Units:</small>
+                    <span>°C</span>
+                </div>
+            </div>
+            <div class="mini-chart-container">
+                <canvas id="water_temp-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dissolved Oxygen -->
+    <div class="card sensor-card" id="dissolved_oxygen-card" 
+         data-min="{{ thresholds.dissolved_oxygen.min_value if thresholds.dissolved_oxygen else '' }}" 
+         data-max="{{ thresholds.dissolved_oxygen.max_value if thresholds.dissolved_oxygen else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-wind me-2"></i>Dissolved Oxygen
+            </h5>
+            <span class="status-indicator" id="dissolved_oxygen-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0" id="dissolved_oxygen-value">{{ latest_readings.dissolved_oxygen|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Units:</small>
+                    <span>mg/L</span>
+                </div>
+            </div>
+            <div class="mini-chart-container">
+                <canvas id="dissolved_oxygen-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Ammonia Level -->
+    <div class="card sensor-card" id="ammonia_level-card" 
+         data-min="{{ thresholds.ammonia_level.min_value if thresholds.ammonia_level else '' }}" 
+         data-max="{{ thresholds.ammonia_level.max_value if thresholds.ammonia_level else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-radiation-alt me-2"></i>Ammonia Level
+            </h5>
+            <span class="status-indicator" id="ammonia_level-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0" id="ammonia_level-value">{{ latest_readings.ammonia_level|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Units:</small>
+                    <span>ppm</span>
+                </div>
+            </div>
+            <div class="mini-chart-container">
+                <canvas id="ammonia_level-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Turbidity -->
+    <div class="card sensor-card" id="turbidity-card" 
+         data-min="{{ thresholds.turbidity.min_value if thresholds.turbidity else '' }}" 
+         data-max="{{ thresholds.turbidity.max_value if thresholds.turbidity else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-tint-slash me-2"></i>Turbidity
+            </h5>
+            <span class="status-indicator" id="turbidity-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0" id="turbidity-value">{{ latest_readings.turbidity|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Units:</small>
+                    <span>NTU</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Air Temperature -->
+    <div class="card sensor-card" id="air_temp-card" 
+         data-min="{{ thresholds.air_temp.min_value if thresholds.air_temp else '' }}" 
+         data-max="{{ thresholds.air_temp.max_value if thresholds.air_temp else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-temperature-high me-2"></i>Air Temperature
+            </h5>
+            <span class="status-indicator" id="air_temp-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0" id="air_temp-value">{{ latest_readings.air_temp|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Units:</small>
+                    <span>°C</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Humidity -->
+    <div class="card sensor-card" id="humidity-card" 
+         data-min="{{ thresholds.humidity.min_value if thresholds.humidity else '' }}" 
+         data-max="{{ thresholds.humidity.max_value if thresholds.humidity else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-cloud me-2"></i>Humidity
+            </h5>
+            <span class="status-indicator" id="humidity-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0" id="humidity-value">{{ latest_readings.humidity|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Units:</small>
+                    <span>%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CO2 Level -->
+    <div class="card sensor-card" id="co2_level-card" 
+         data-min="{{ thresholds.co2_level.min_value if thresholds.co2_level else '' }}" 
+         data-max="{{ thresholds.co2_level.max_value if thresholds.co2_level else '' }}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-smog me-2"></i>CO2 Level
+            </h5>
+            <span class="status-indicator" id="co2_level-status">
+                <i class="fas fa-circle-notch fa-spin"></i> Loading
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0" id="co2_level-value">{{ latest_readings.co2_level|round(2) }}</h2>
+                <div>
+                    <small class="text-muted d-block">Units:</small>
+                    <span>ppm</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Section -->
+<div class="row mt-5">
+    <!-- Recent Alerts -->
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-bell me-2"></i>Recent Alerts
+                </h5>
+                <a href="/alerts" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_alerts %}
+                    <div class="list-group">
+                        {% for alert in recent_alerts %}
+                            <div class="list-group-item list-group-item-action {% if not alert.resolved %}list-group-item-danger{% endif %}">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ alert.parameter }}</h6>
+                                    <small>{{ alert.timestamp.strftime('%H:%M:%S') }}</small>
+                                </div>
+                                <p class="mb-1">{{ alert.message }}</p>
+                                {% if alert.resolved %}
+                                    <small class="text-success">Resolved</small>
+                                {% else %}
+                                    <small class="text-danger">Active</small>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>No recent alerts!
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Automated Actions -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-robot me-2"></i>Recent Automated Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_actions %}
+                    <div class="list-group">
+                        {% for action in recent_actions %}
+                            <div class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ action.parameter }}</h6>
+                                    <small>{{ action.timestamp.strftime('%H:%M:%S') }}</small>
+                                </div>
+                                <p class="mb-1">{{ action.action_taken }}</p>
+                                <small class="text-muted">Previous value: {{ action.value_before|round(2) }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-secondary">
+                        <i class="fas fa-info-circle me-2"></i>No recent automated actions.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

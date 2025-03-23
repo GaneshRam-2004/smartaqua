@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Aquarium Monitoring - Settings{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>System Settings</h1>
+    <div>
+        <a href="/dashboard" class="btn btn-outline-primary">
+            <i class="fas fa-tachometer-alt me-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<!-- Alert Thresholds Form -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-bell me-2"></i>Alert Thresholds
+        </h5>
+    </div>
+    <div class="card-body">
+        <p class="card-text mb-4">
+            Configure the minimum and maximum safe values for each parameter. The system will alert you
+            when sensors detect values outside these ranges.
+        </p>
+        
+        <form method="POST" action="/settings">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Min Value</th>
+                            <th>Max Value</th>
+                            <th>Enable Alerts</th>
+                            <th>Auto-Correct</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for threshold in thresholds %}
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="parameter" value="{{ threshold.parameter }}">
+                                    {{ param_names[threshold.parameter] }}
+                                </td>
+                                <td>
+                                    <input type="number" class="form-control form-control-sm" name="min_{{ threshold.parameter }}" 
+                                           value="{{ threshold.min_value|round(2) if threshold.min_value else '' }}" 
+                                           step="0.01" placeholder="No minimum">
+                                </td>
+                                <td>
+                                    <input type="number" class="form-control form-control-sm" name="max_{{ threshold.parameter }}" 
+                                           value="{{ threshold.max_value|round(2) if threshold.max_value else '' }}" 
+                                           step="0.01" placeholder="No maximum">
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-flex justify-content-center">
+                                        <input class="form-check-input" type="checkbox" name="alert_{{ threshold.parameter }}" 
+                                               id="alert_{{ threshold.parameter }}" {% if threshold.alert_enabled %}checked{% endif %}>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-flex justify-content-center">
+                                        <input class="form-check-input" type="checkbox" name="auto_{{ threshold.parameter }}" 
+                                               id="auto_{{ threshold.parameter }}" {% if threshold.auto_correct %}checked{% endif %}>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                <button type="reset" class="btn btn-outline-secondary">Reset</button>
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Automation Settings -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-robot me-2"></i>Automation Settings
+        </h5>
+    </div>
+    <div class="card-body">
+        <p class="card-text">
+            Configure how the system should respond automatically to parameter changes.
+            Enable auto-correct for parameters above to allow the system to take action.
+        </p>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card bg-dark h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-water me-2"></i>Water Quality</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item bg-dark">
+                                <strong>Low pH:</strong> Activate pH increaser pump
+                            </li>
+                            <li class="list-group-item bg-dark">
+                                <strong>High pH:</strong> Activate pH decreaser pump
+                            </li>
+                            <li class="list-group-item bg-dark">
+                                <strong>High Turbidity:</strong> Activate water filter
+                            </li>
+                            <li class="list-group-item bg-dark">
+                                <strong>Low Dissolved Oxygen:</strong> Increase air pump intensity
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card bg-dark h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-thermometer-half me-2"></i>Temperature & Air</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item bg-dark">
+                                <strong>Low Water Temperature:</strong> Activate water heater
+                            </li>
+                            <li class="list-group-item bg-dark">
+                                <strong>High Water Temperature:</strong> Activate water cooler
+                            </li>
+                            <li class="list-group-item bg-dark">
+                                <strong>High Ammonia:</strong> Initiate partial water change
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Settings -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-cog me-2"></i>System Configuration
+        </h5>
+    </div>
+    <div class="card-body">
+        <p class="card-text">Additional system settings will be available in future updates.</p>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="form-floating">
+                    <input type="number" class="form-control" id="reading-interval" value="5" disabled>
+                    <label for="reading-interval">Sensor Reading Interval (minutes)</label>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="form-floating">
+                    <input type="number" class="form-control" id="data-retention" value="30" disabled>
+                    <label for="data-retention">Data Retention Period (days)</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="enable-notifications" checked disabled>
+            <label class="form-check-label" for="enable-notifications">
+                Enable Browser Notifications
+            </label>
+        </div>
+        
+        <div class="alert alert-secondary mt-3">
+            <i class="fas fa-info-circle me-2"></i>System configuration options will be available in a future update.
+        </div>
+    </div>
+</div>
+{% endblock %}

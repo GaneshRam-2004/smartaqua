@@ -1,0 +1,99 @@
+/* Custom styles for the Aquarium Monitoring System */
+
+/* Only add minimal custom styles here, as we're using Bootstrap for most styling */
+/* Use Bootstrap's color variables for consistency with the theme */
+
+/* Card animations for parameter status changes */
+.sensor-card {
+    transition: border-color 0.3s ease-in-out;
+}
+
+/* Status indicator animations */
+.status-indicator {
+    transition: color 0.3s ease-in-out;
+}
+
+/* Mini chart containers */
+.mini-chart-container {
+    height: 60px;
+    width: 100%;
+}
+
+/* History chart container */
+.history-chart-container {
+    height: 400px;
+    width: 100%;
+}
+
+/* Alert resolving animation */
+.alert-resolving {
+    opacity: 0.5;
+    transition: opacity 0.5s ease-in-out;
+}
+
+/* Parameter cards */
+.parameter-card {
+    border-left-width: 5px;
+    transition: all 0.3s ease;
+}
+
+/* Dashboard sensor grid */
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+/* Gauges */
+.gauge-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 20px;
+}
+
+/* Alert badges */
+.alert-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    padding: 5px 8px;
+    border-radius: 50%;
+    background-color: var(--bs-danger);
+    color: white;
+    font-size: 0.8rem;
+    z-index: 10;
+}
+
+/* Action buttons */
+.action-btn {
+    transition: all 0.2s ease-in-out;
+}
+
+.action-btn:hover {
+    transform: scale(1.05);
+}
+
+/* Navbar customization */
+.navbar-brand img {
+    max-height: 30px;
+    margin-right: 8px;
+}
+
+/* Toast container for alerts */
+#toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1090;
+}
+
+/* Animation for data updates */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.data-updating {
+    animation: pulse 1s infinite;
+}
